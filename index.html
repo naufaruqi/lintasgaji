@@ -429,7 +429,7 @@
       }
       .annual-tab-list {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
         margin-bottom: 12px;
       }
@@ -841,6 +841,9 @@
         .annual-benefit-grid {
           grid-template-columns: 1fr;
         }
+        .annual-tab-list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
         .annual-benefit-card.annual-total {
           grid-column: auto;
         }
@@ -1148,9 +1151,9 @@
         <section class="panel">
           <div class="result-summary-row">
             <div class="result-top">
+              <p>Total penerimaan termasuk uang makan bersih</p>
               <span id="identitas">Ahmad Fauzi · PNS · III/a · MKG 0</span>
               <div class="amount" id="total">Rp0</div>
-              <p>Total penerimaan termasuk uang makan bersih</p>
             </div>
             <section class="summary-bar-card" aria-label="Visualisasi ringkasan">
               <h3>Visualisasi Ringkasan</h3>
@@ -1172,9 +1175,9 @@
                   class="annual-tab"
                   id="tabThr"
                   role="tab"
-                  aria-selected="true"
+                  aria-selected="false"
                   aria-controls="panelThr"
-                  tabindex="0"
+                  tabindex="-1"
                 >Estimasi THR</button>
                 <button
                   type="button"
@@ -1190,10 +1193,19 @@
                   class="annual-tab"
                   id="tabAnnualPotential"
                   role="tab"
-                  aria-selected="false"
+                  aria-selected="true"
                   aria-controls="panelAnnualPotential"
-                  tabindex="-1"
+                  tabindex="0"
                 >Potensi penghasilan setahun</button>
+                <button
+                  type="button"
+                  class="annual-tab"
+                  id="tabZakat"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panelZakat"
+                  tabindex="-1"
+                >Analisis zakat bersih</button>
               </div>
               <section
                 class="annual-tab-panel"
@@ -1201,6 +1213,7 @@
                 role="tabpanel"
                 aria-labelledby="tabThr"
                 tabindex="0"
+                hidden
               >
                 <article class="annual-benefit-card">
                   <h3>Estimasi THR 2026</h3>
@@ -1232,7 +1245,6 @@
                 role="tabpanel"
                 aria-labelledby="tabAnnualPotential"
                 tabindex="0"
-                hidden
               >
                 <article class="annual-benefit-card annual-total">
                   <h3>Potensi penghasilan setahun</h3>
@@ -1242,37 +1254,34 @@
                   </p>
                 </article>
               </section>
+              <section
+                class="annual-tab-panel"
+                id="panelZakat"
+                role="tabpanel"
+                aria-labelledby="tabZakat"
+                tabindex="0"
+                hidden
+              >
+                <article class="annual-benefit-card zakat-analysis">
+                  <h3>Analisis kelayakan zakat penghasilan dari gaji bersih</h3>
+                  <div id="zakatEligibilityStatus" class="eligibility-status not-eligible" role="status">
+                    Belum mencapai nisab
+                  </div>
+                  <table aria-label="Rincian analisis kelayakan zakat penghasilan">
+                    <tbody id="zakatEligibilityComponents"></tbody>
+                  </table>
+                  <p class="muted" id="zakatEligibilityNote">
+                    Perbandingan menggunakan potensi penghasilan setahun dan nisab BAZNAS 2026.
+                  </p>
+                  <p class="muted benefit-sources">
+                    Rujukan:
+                    <a href="https://baznas.go.id/zakatpenghasilan" target="_blank" rel="noopener noreferrer">
+                      Nisab zakat penghasilan BAZNAS 2026
+                    </a>
+                  </p>
+                </article>
+              </section>
             </div>
-            <article class="annual-benefit-card zakat-analysis">
-              <h3>Analisis kelayakan zakat penghasilan dari gaji bersih</h3>
-              <div id="zakatEligibilityStatus" class="eligibility-status not-eligible" role="status">
-                Belum mencapai nisab
-              </div>
-              <table aria-label="Rincian analisis kelayakan zakat penghasilan">
-                <tbody id="zakatEligibilityComponents"></tbody>
-              </table>
-              <p class="muted" id="zakatEligibilityNote">
-                Perbandingan menggunakan potensi penghasilan setahun dan nisab BAZNAS 2026.
-              </p>
-              <p class="muted benefit-sources">
-                Rujukan:
-                <a href="https://baznas.go.id/zakatpenghasilan" target="_blank" rel="noopener noreferrer">
-                  Nisab zakat penghasilan BAZNAS 2026
-                </a>
-              </p>
-            </article>
-            <article class="annual-benefit-card zakat-analysis">
-              <h3>Analisis kelayakan zakat penghasilan dari gaji bruto</h3>
-              <div id="zakatBrutoEligibilityStatus" class="eligibility-status not-eligible" role="status">
-                Belum mencapai nisab
-              </div>
-              <table aria-label="Rincian analisis zakat penghasilan berdasarkan bruto tahunan">
-                <tbody id="zakatBrutoEligibilityComponents"></tbody>
-              </table>
-              <p class="muted" id="zakatBrutoEligibilityNote">
-                Perbandingan menggunakan bruto bulanan ditambah estimasi THR dan Gaji ke-13.
-              </p>
-            </article>
           </div>
           <!-- End Gaji 13 dan THR & Tahunan -->
         </section>
@@ -1529,14 +1538,6 @@
           ? potensiTahunan * KADAR_ZAKAT_PENGHASILAN
           : 0;
         const estimasiZakatBulanan = estimasiZakat / 12;
-        const brutoBulanan = h.bruto + h.uangMakan + h.tunjKinerja;
-        const potensiBrutoTahunan = brutoBulanan * 12 + total * 2;
-        const memenuhiNisabBruto =
-          potensiBrutoTahunan >= NISAB_ZAKAT_PENGHASILAN_TAHUNAN;
-        const estimasiZakatBruto = memenuhiNisabBruto
-          ? potensiBrutoTahunan * KADAR_ZAKAT_PENGHASILAN
-          : 0;
-        const estimasiZakatBrutoBulanan = estimasiZakatBruto / 12;
 
         $("thrAmount").textContent = rupiah(total);
         $("gaji13Amount").textContent = rupiah(total);
@@ -1557,26 +1558,6 @@
           ["Nisab BAZNAS 2026", NISAB_ZAKAT_PENGHASILAN_TAHUNAN],
           ["Estimasi zakat (2,5%)", estimasiZakat, "total"],
           ["Estimasi zakat per bulan (jika dibayar bulanan)", estimasiZakatBulanan],
-        ]);
-        $("zakatBrutoEligibilityStatus").textContent = memenuhiNisabBruto
-          ? "Memenuhi nisab"
-          : "Belum mencapai nisab";
-        $("zakatBrutoEligibilityStatus").className = memenuhiNisabBruto
-          ? "eligibility-status eligible"
-          : "eligibility-status not-eligible";
-        $("zakatBrutoEligibilityNote").textContent = memenuhiNisabBruto
-          ? "Estimasi zakat dihitung 2,5% dari bruto potensi penghasilan setahun."
-          : "Bruto potensi penghasilan setahun belum mencapai nisab zakat penghasilan BAZNAS 2026.";
-        renderRows("zakatBrutoEligibilityComponents", [
-          ["Bruto penghasilan bulanan", brutoBulanan],
-          ["THR dan Gaji ke-13", total * 2],
-          ["Bruto potensi penghasilan setahun", potensiBrutoTahunan],
-          ["Nisab BAZNAS 2026", NISAB_ZAKAT_PENGHASILAN_TAHUNAN],
-          ["Estimasi zakat (2,5%)", estimasiZakatBruto, "total"],
-          [
-            "Estimasi zakat per bulan (jika dibayar bulanan)",
-            estimasiZakatBrutoBulanan,
-          ],
         ]);
         renderRows("thrComponents", [...components, ["Total estimasi", total, "total"]]);
         renderRows("gaji13Components", [
