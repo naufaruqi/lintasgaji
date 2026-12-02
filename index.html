@@ -718,6 +718,17 @@
       }
       .chart-card {
         margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 16px;
+      }
+      .chart-card > .chart-overview,
+      .chart-card > .chart-breakdown {
+        min-width: 0;
+      }
+      .chart-card > .chart-breakdown {
+        display: contents;
       }
       .chart-heading {
         display: flex;
@@ -767,15 +778,19 @@
       }
       .chart-content {
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 28px;
+        width: 100%;
+        text-align: center;
       }
       .pie-chart {
         position: relative;
         flex: 0 0 220px;
         width: 220px;
         height: 220px;
+        margin: 0 auto;
         border-radius: 50%;
         background: conic-gradient(#175cd3 0 33.33%, #079455 33.33% 66.66%, #d92d20 66.66% 100%);
         box-shadow: 0 8px 20px #18223012;
@@ -811,8 +826,10 @@
       }
       .chart-legend {
         display: grid;
+        width: 100%;
         min-width: 210px;
         gap: 12px;
+        text-align: left;
       }
       .chart-breakdown {
         display: grid;
@@ -922,8 +939,16 @@
           width: 100%;
           min-width: 0;
         }
-        .chart-breakdown {
+        .chart-card {
           grid-template-columns: 1fr;
+        }
+        .chart-card > .chart-breakdown {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .chart-breakdown-item > summary.section-label.section-divider {
+          margin-top: 0;
         }
         .chart-heading {
           flex-direction: column;
