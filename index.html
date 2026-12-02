@@ -893,7 +893,7 @@
       }
     </style>
   </head>
-  <body>
+  <body class="sidebar-open">
     <div class="wrap">
       <header class="app-header">
         <div class="header-content">
@@ -912,8 +912,7 @@
           class="panel"
           id="inputSidebar"
           aria-label="Data pegawai"
-          aria-hidden="true"
-          inert
+          aria-hidden="false"
         >
           <div class="sidebar-heading">
             <h2>Data pegawai</h2>
@@ -1093,9 +1092,9 @@
           aria-label="Atur lebar panel Data pegawai"
           aria-valuemin="240"
           aria-valuemax="700"
-          aria-valuenow="440"
-          aria-hidden="true"
-          tabindex="-1"
+          aria-valuenow="240"
+          aria-hidden="false"
+          tabindex="0"
           title="Seret untuk mengatur lebar sidebar; gunakan tombol panah"
         ></div>
 
@@ -1293,7 +1292,7 @@
       class="sidebar-open-button"
       id="openSidebar"
       aria-controls="inputSidebar"
-      aria-expanded="false"
+      aria-expanded="true"
     >
       &#9776;
     </button>
