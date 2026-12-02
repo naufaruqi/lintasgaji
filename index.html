@@ -423,6 +423,44 @@
         gap: 12px;
         margin-bottom: 18px;
       }
+      .annual-summary-tabs {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+      .annual-tab-list {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .annual-tab {
+        min-width: 0;
+        margin: 0;
+        padding: 10px 12px;
+        border: 1px solid #d0d5dd;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #475467;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+      .annual-tab[aria-selected="true"] {
+        border-color: #b2ddff;
+        background: #eff8ff;
+        color: #1849a9;
+        box-shadow: inset 0 -2px #175cd3;
+      }
+      .annual-tab:focus-visible {
+        outline: 3px solid #dbeafe;
+        outline-offset: 2px;
+      }
+      .annual-tab-panel {
+        min-width: 0;
+      }
+      .annual-tab-panel[hidden] {
+        display: none;
+      }
       .annual-benefit-card {
         min-width: 0;
         padding: 16px;
@@ -539,6 +577,23 @@
         height: 1px;
         margin-left: 12px;
         background: #d9e2ef;
+      }
+      .chart-breakdown-item > summary {
+        cursor: pointer;
+        list-style: none;
+      }
+      .chart-breakdown-item > summary::-webkit-details-marker {
+        display: none;
+      }
+      .chart-breakdown-item > summary::before {
+        content: "+";
+        flex: 0 0 18px;
+        color: #175cd3;
+        font-size: 20px;
+        line-height: 1;
+      }
+      .chart-breakdown-item[open] > summary::before {
+        content: "−";
       }
       .notice {
         background: #fffaeb;
@@ -690,6 +745,21 @@
         min-width: 210px;
         gap: 12px;
       }
+      .chart-breakdown {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 20px;
+      }
+      .chart-breakdown-item {
+        min-width: 0;
+      }
+      .chart-breakdown-item > summary.section-label.section-divider {
+        margin-top: 0;
+      }
+      .chart-breakdown-item table {
+        font-size: 13px;
+      }
       .chart-legend-item {
         display: grid;
         grid-template-columns: 10px minmax(0, 1fr) auto;
@@ -798,6 +868,9 @@
           width: 100%;
           min-width: 0;
         }
+        .chart-breakdown {
+          grid-template-columns: 1fr;
+        }
         .chart-heading {
           flex-direction: column;
         }
@@ -846,10 +919,7 @@
             </button>
           </div>
           <div class="grid">
-            <div class="field">
-              <label for="nama">Nama pegawai</label
-              ><input id="nama" placeholder="nama pegawai" />
-            </div>
+
             <div class="field">
               <label id="statusLabel" for="status">Status pegawai</label>
               <div class="toggle-group" role="group" aria-labelledby="statusLabel">
@@ -1000,6 +1070,10 @@
               <label for="pembulatan">Pembulatan (Rp)</label
               ><input id="pembulatan" type="number" readonly value="0" />
             </div>
+            <div class="field">
+              <label for="nama">Nama pegawai</label
+              ><input id="nama" placeholder="nama pegawai" />
+            </div>
           </div>
           <div class="error" id="error" role="alert"></div>
           <p class="muted">
@@ -1056,6 +1130,20 @@
               </div>
             </div>
           </div>
+          <div class="chart-breakdown">
+            <details class="chart-breakdown-item">
+              <summary class="section-label section-divider">Komponen penghasilan</summary>
+              <table>
+                <tbody id="penghasilan"></tbody>
+              </table>
+            </details>
+            <details class="chart-breakdown-item">
+              <summary class="section-label section-divider">Potongan Penghasilan</summary>
+              <table>
+                <tbody id="potongan"></tbody>
+              </table>
+            </details>
+          </div>
         </section>
         <section class="panel">
           <div class="result-summary-row">
@@ -1069,15 +1157,6 @@
               <div class="summary-bar-list" id="ringkasanBar"></div>
             </section>
           </div>
-          <div class="section-label section-divider">Komponen penghasilan</div>
-          <table>
-            <tbody id="penghasilan"></tbody>
-          </table>
-          <div class="section-label section-divider">Potongan Penghasilan</div>
-          <table>
-            <tbody id="potongan"></tbody>
-          </table>
-          
           <div class="notice">
             Hasil ini simulasi, bukan penetapan gaji resmi. Pastikan dasar hukum
             dan komponen objek potongan diverifikasi sebelum digunakan untuk
@@ -1086,27 +1165,84 @@
           <br>
           <!--Start Gaji 13 dan THR & Tahunan -->
           <div class="annual-benefit-grid" aria-label="Estimasi THR, gaji ketiga belas, penghasilan tahunan, dan analisis zakat">
-            <article class="annual-benefit-card">
-              <h3>Estimasi THR 2026</h3>
-              <div class="amount" id="thrAmount">Rp0</div>
-              <table aria-label="Komponen estimasi THR">
-                <tbody id="thrComponents"></tbody>
-              </table>
-            </article>
-            <article class="annual-benefit-card">
-              <h3>Estimasi Gaji ke-13 2026</h3>
-              <div class="amount" id="gaji13Amount">Rp0</div>
-              <table aria-label="Komponen estimasi gaji ketiga belas">
-                <tbody id="gaji13Components"></tbody>
-              </table>
-            </article>
-            <article class="annual-benefit-card annual-total">
-              <h3>Potensi penghasilan setahun</h3>
-              <div class="amount" id="annualPotential">Rp0</div>
-              <p class="muted" id="annualPotentialNote">
-                Simulasi 12 bulan penerimaan saat ini ditambah THR dan Gaji ke-13.
-              </p>
-            </article>
+            <div class="annual-summary-tabs">
+              <div class="annual-tab-list" role="tablist" aria-label="Ringkasan tahunan">
+                <button
+                  type="button"
+                  class="annual-tab"
+                  id="tabThr"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="panelThr"
+                  tabindex="0"
+                >Estimasi THR</button>
+                <button
+                  type="button"
+                  class="annual-tab"
+                  id="tabGaji13"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panelGaji13"
+                  tabindex="-1"
+                >Estimasi Gaji ke-13</button>
+                <button
+                  type="button"
+                  class="annual-tab"
+                  id="tabAnnualPotential"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panelAnnualPotential"
+                  tabindex="-1"
+                >Potensi penghasilan setahun</button>
+              </div>
+              <section
+                class="annual-tab-panel"
+                id="panelThr"
+                role="tabpanel"
+                aria-labelledby="tabThr"
+                tabindex="0"
+              >
+                <article class="annual-benefit-card">
+                  <h3>Estimasi THR 2026</h3>
+                  <div class="amount" id="thrAmount">Rp0</div>
+                  <table aria-label="Komponen estimasi THR">
+                    <tbody id="thrComponents"></tbody>
+                  </table>
+                </article>
+              </section>
+              <section
+                class="annual-tab-panel"
+                id="panelGaji13"
+                role="tabpanel"
+                aria-labelledby="tabGaji13"
+                tabindex="0"
+                hidden
+              >
+                <article class="annual-benefit-card">
+                  <h3>Estimasi Gaji ke-13 2026</h3>
+                  <div class="amount" id="gaji13Amount">Rp0</div>
+                  <table aria-label="Komponen estimasi gaji ketiga belas">
+                    <tbody id="gaji13Components"></tbody>
+                  </table>
+                </article>
+              </section>
+              <section
+                class="annual-tab-panel"
+                id="panelAnnualPotential"
+                role="tabpanel"
+                aria-labelledby="tabAnnualPotential"
+                tabindex="0"
+                hidden
+              >
+                <article class="annual-benefit-card annual-total">
+                  <h3>Potensi penghasilan setahun</h3>
+                  <div class="amount" id="annualPotential">Rp0</div>
+                  <p class="muted" id="annualPotentialNote">
+                    Simulasi 12 bulan penerimaan saat ini ditambah THR dan Gaji ke-13.
+                  </p>
+                </article>
+              </section>
+            </div>
             <article class="annual-benefit-card zakat-analysis">
               <h3>Analisis kelayakan zakat penghasilan dari gaji bersih</h3>
               <div id="zakatEligibilityStatus" class="eligibility-status not-eligible" role="status">
@@ -1660,6 +1796,43 @@
           });
       }
 
+      function setupAnnualTabs() {
+        const tabs = Array.from(
+          document.querySelectorAll(".annual-tab[role='tab']"),
+        );
+
+        function activateTab(activeTab) {
+          tabs.forEach((tab) => {
+            const isActive = tab === activeTab;
+            tab.setAttribute("aria-selected", String(isActive));
+            tab.tabIndex = isActive ? 0 : -1;
+            $(tab.getAttribute("aria-controls")).hidden = !isActive;
+          });
+        }
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener("click", () => activateTab(tab));
+          tab.addEventListener("keydown", (event) => {
+            let nextIndex;
+            if (event.key === "ArrowRight") {
+              nextIndex = (index + 1) % tabs.length;
+            } else if (event.key === "ArrowLeft") {
+              nextIndex = (index - 1 + tabs.length) % tabs.length;
+            } else if (event.key === "Home") {
+              nextIndex = 0;
+            } else if (event.key === "End") {
+              nextIndex = tabs.length - 1;
+            } else {
+              return;
+            }
+            event.preventDefault();
+            const nextTab = tabs[nextIndex];
+            activateTab(nextTab);
+            nextTab.focus();
+          });
+        });
+      }
+
       function setupSidebarResizer() {
         const sidebar = $("inputSidebar");
         const resizer = $("sidebarResizer");
@@ -1789,6 +1962,8 @@
           select.dispatchEvent(new Event("change", { bubbles: true }));
         });
       });
+
+      setupAnnualTabs();
 
       // Reaktif terhadap setiap perubahan data
       $("golongan").addEventListener("change", () => {
