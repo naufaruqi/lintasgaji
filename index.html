@@ -7,7 +7,6 @@
     <style>
       :root {
         --sidebar-width: 240px;
-        --page-gutter: 24px;
         font-family:
           Inter,
           system-ui,
@@ -32,10 +31,6 @@
         margin: 0;
         padding: 24px;
         padding-bottom: 96px;
-        transition: padding-left 0.25s ease;
-      }
-      body.sidebar-open {
-        padding-left: calc(var(--sidebar-width) + var(--page-gutter));
       }
       .wrap {
         max-width: 1100px;
@@ -199,31 +194,6 @@
         width: auto;
         margin: 0;
         box-shadow: 0 4px 12px #18223024;
-      }
-      .sidebar-resizer {
-        position: fixed;
-        z-index: 1001;
-        top: 0;
-        left: var(--sidebar-width);
-        display: none;
-        width: 18px;
-        height: 100vh;
-        cursor: col-resize;
-        touch-action: none;
-        user-select: none;
-        transition: left 0.25s ease;
-      }
-      body.sidebar-open #sidebarResizer {
-        display: flex;
-      }
-      body.resizing-sidebar {
-        cursor: col-resize;
-        user-select: none;
-      }
-      body.resizing-sidebar #inputSidebar,
-      body.resizing-sidebar #sidebarResizer,
-      body.resizing-sidebar {
-        transition: none;
       }
       h2 {
         font-size: 18px;
@@ -790,7 +760,6 @@
       }
       @media (max-width: 800px) {
         body {
-          --page-gutter: 14px;
           padding: 14px;
           padding-bottom: 84px;
         }
@@ -808,28 +777,11 @@
           height: 48px;
           border-radius: 50px;
         }
-        body.sidebar-open {
-          padding-left: 14px;
-        }
-        .wrap {
-          position: relative;
-          left: 0;
-          transition: left 0.25s ease;
-        }
-        body.sidebar-open .wrap {
-          left: var(--sidebar-width);
-        }
-        body.resizing-sidebar .wrap {
-          transition: none;
-        }
         .layout {
           display: block;
         }
         body.sidebar-open #inputSidebar {
           width: min(var(--sidebar-width), 85vw);
-        }
-        body.sidebar-open #sidebarResizer {
-          left: min(var(--sidebar-width), 85vw);
         }
         .panel {
           padding: 16px;
@@ -1083,21 +1035,6 @@
             tahun.
           </p>
         </section>
-
-        <div
-          class="sidebar-resizer"
-          id="sidebarResizer"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Atur lebar panel Data pegawai"
-          aria-valuemin="240"
-          aria-valuemax="700"
-          aria-valuenow="240"
-          aria-hidden="false"
-          tabindex="0"
-          title="Seret untuk mengatur lebar sidebar; gunakan tombol panah"
-        ></div>
-
 
         <section class="panel chart-card">
           <div class="chart-heading">
@@ -1813,100 +1750,22 @@
         });
       }
 
-      function setupSidebarResizer() {
+      function setupSidebar() {
         const sidebar = $("inputSidebar");
-        const resizer = $("sidebarResizer");
         const openButton = $("openSidebar");
         const closeButton = $("closeSidebar");
-
-        function getMaximumWidth() {
-          if (window.matchMedia("(max-width: 800px)").matches) {
-            return Math.max(1, Math.min(500, Math.floor(window.innerWidth * 0.85)));
-          }
-          return Math.max(300, Math.min(700, window.innerWidth - 340 - 48));
-        }
-
-        function getMinimumWidth() {
-          return Math.min(240, getMaximumWidth());
-        }
-
-        function setSidebarWidth(width) {
-          const maxWidth = getMaximumWidth();
-          const minWidth = getMinimumWidth();
-          const nextWidth = Math.max(
-            minWidth,
-            Math.min(maxWidth, width),
-          );
-          document.documentElement.style.setProperty(
-            "--sidebar-width",
-            `${nextWidth}px`,
-          );
-          resizer.setAttribute("aria-valuemin", String(minWidth));
-          resizer.setAttribute("aria-valuemax", String(maxWidth));
-          resizer.setAttribute("aria-valuenow", String(Math.round(nextWidth)));
-        }
 
         function setSidebarOpen(isOpen) {
           document.body.classList.toggle("sidebar-open", isOpen);
           sidebar.inert = !isOpen;
           sidebar.setAttribute("aria-hidden", String(!isOpen));
           openButton.setAttribute("aria-expanded", String(isOpen));
-          resizer.setAttribute("aria-hidden", String(!isOpen));
-          resizer.tabIndex = isOpen ? 0 : -1;
           if (isOpen) {
             $("nama").focus({ preventScroll: true });
           } else {
             openButton.focus();
           }
         }
-
-        let activePointerId = null;
-        resizer.addEventListener("pointerdown", (event) => {
-          if (!document.body.classList.contains("sidebar-open")) return;
-          event.preventDefault();
-          activePointerId = event.pointerId;
-          resizer.setPointerCapture(activePointerId);
-          document.body.classList.add("resizing-sidebar");
-          setSidebarWidth(event.clientX - resizer.offsetWidth / 2);
-        });
-        resizer.addEventListener("pointermove", (event) => {
-          if (event.pointerId === activePointerId) {
-            setSidebarWidth(event.clientX - resizer.offsetWidth / 2);
-          }
-        });
-        const stopResizing = (event) => {
-          if (event.pointerId !== activePointerId) return;
-          activePointerId = null;
-          document.body.classList.remove("resizing-sidebar");
-          if (resizer.hasPointerCapture(event.pointerId)) {
-            resizer.releasePointerCapture(event.pointerId);
-          }
-        };
-        resizer.addEventListener("pointerup", stopResizing);
-        resizer.addEventListener("pointercancel", stopResizing);
-        resizer.addEventListener("keydown", (event) => {
-          const currentWidth = parseFloat(
-            getComputedStyle(document.documentElement).getPropertyValue(
-              "--sidebar-width",
-            ),
-          );
-          if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            setSidebarWidth(currentWidth - 20);
-          } else if (event.key === "ArrowRight") {
-            event.preventDefault();
-            setSidebarWidth(currentWidth + 20);
-          } else if (event.key === "Home") {
-            event.preventDefault();
-            setSidebarWidth(getMinimumWidth());
-          } else if (event.key === "End") {
-            event.preventDefault();
-            setSidebarWidth(getMaximumWidth());
-          }
-        });
-        resizer.addEventListener("dblclick", () =>
-          setSidebarWidth(getMinimumWidth()),
-        );
 
         openButton.addEventListener("click", () =>
           setSidebarOpen(!document.body.classList.contains("sidebar-open")),
@@ -1919,15 +1778,6 @@
           ) {
             setSidebarOpen(false);
           }
-        });
-        setSidebarWidth(getMinimumWidth());
-        window.addEventListener("resize", () => {
-          const currentWidth = parseFloat(
-            getComputedStyle(document.documentElement).getPropertyValue(
-              "--sidebar-width",
-            ),
-          );
-          setSidebarWidth(currentWidth || getMinimumWidth());
         });
       }
 
@@ -1962,7 +1812,7 @@
       isiHariKerja();
       aturRuang();
       document.querySelectorAll(".toggle-source").forEach(syncToggleButtons);
-      setupSidebarResizer();
+      setupSidebar();
       jalankan();
     </script>
   </body>
