@@ -145,19 +145,23 @@
         border: 0;
         border-radius: 0;
         box-shadow: none;
-        transition:
-          width 0.25s ease,
-          padding 0.25s ease,
-          border-radius 0.25s ease,
-          box-shadow 0.25s ease;
       }
       body.sidebar-open #inputSidebar {
         width: var(--sidebar-width);
         padding: 20px;
         padding-bottom: 96px;
-        border-right: 1px solid #e4e8ef;
+        border-right: 1px solid rgba(255, 255, 255, 0.68);
         border-radius: 0 16px 16px 0;
-        box-shadow: 0 8px 28px #18223024;
+        /* opacity sidebar */
+        background: linear-gradient(
+          155deg,
+          rgba(219, 234, 254, 0.68),
+          rgba(204, 251, 241, 0.6) 58%,
+          rgba(237, 233, 254, 0.66)
+        );
+        box-shadow:
+          0 8px 32px rgba(23, 92, 211, 0.2),
+          inset -1px 0 rgba(255, 255, 255, 0.45);
       }
       .sidebar-heading {
         display: flex;
@@ -168,6 +172,54 @@
       }
       .sidebar-heading h2 {
         margin: 0;
+      }
+      .preset-manager {
+        margin-bottom: 16px;
+        padding: 12px;
+        border: 1px solid rgba(23, 92, 211, 0.18);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.58);
+      }
+      .preset-manager h3 {
+        margin: 0 0 10px;
+        color: #344054;
+        font-size: 14px;
+      }
+      .preset-manager .field + .field {
+        margin-top: 10px;
+      }
+      .preset-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .preset-actions button {
+        margin: 0;
+        padding: 9px 8px;
+        font-size: 12px;
+      }
+      .preset-actions .preset-delete {
+        border: 1px solid #fecdca;
+        background: #fff1f0;
+        color: #b42318;
+      }
+      .preset-actions .preset-delete:hover:not(:disabled) {
+        background: #fee4e2;
+        color: #912018;
+      }
+      .preset-actions button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+      .preset-message {
+        min-height: 18px;
+        margin-top: 8px;
+        color: #027a48;
+        font-size: 12px;
+      }
+      .preset-message.has-error {
+        color: #b42318;
       }
       .sidebar-close {
         width: 36px;
@@ -238,9 +290,9 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 5px;
         padding: 4px;
-        border: 1px solid #e4e7ec;
+        border: 1px solid rgba(23, 92, 211, 0.16);
         border-radius: 11px;
-        background: #f2f4f7;
+        background: rgba(255, 255, 255, 0.5);
       }
       .toggle-group.three-options {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -264,14 +316,15 @@
         transition: background-color 0.15s, border-color 0.15s, color 0.15s;
       }
       .toggle-option:hover {
-        background: #e4e7ec;
-        color: #344054;
+        border-color: #bfdbfe;
+        background: #dbeafe;
+        color: #1849a9;
       }
       .toggle-option[aria-pressed="true"] {
-        border-color: #b2ccff;
-        background: #fff;
-        color: #175cd3;
-        box-shadow: 0 1px 3px #1018281a;
+        border-color: rgba(255, 255, 255, 0.8);
+        background: linear-gradient(135deg, #175cd3, #0f766e);
+        color: #fff;
+        box-shadow: 0 3px 8px rgba(23, 92, 211, 0.25);
       }
       .toggle-option:focus-visible {
         outline: 3px solid #dbeafe;
@@ -299,6 +352,31 @@
       .range-scale {
         color: #667085;
         font-size: 11px;
+      }
+      .range-stepper {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .range-step-button {
+        width: 26px;
+        height: 24px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid #b2ccff;
+        border-radius: 7px;
+        background: #eff8ff;
+        color: #175cd3;
+        font-size: 16px;
+        line-height: 1;
+      }
+      .range-step-button:hover:not(:disabled) {
+        background: #dbeafe;
+        color: #1849a9;
+      }
+      .range-step-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
       }
       input[type="range"] {
         height: 22px;
@@ -654,6 +732,27 @@
       .chart-heading p {
         font-size: 13px;
       }
+      .chart-overview > .chart-overview-summary {
+        margin: 0 0 8px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .chart-overview-summary::-webkit-details-marker {
+        display: none;
+      }
+      .chart-overview-summary::before {
+        content: "+";
+        flex: 0 0 18px;
+        color: #175cd3;
+        font-size: 20px;
+        line-height: 1;
+      }
+      .chart-overview[open] > .chart-overview-summary::before {
+        content: "−";
+      }
+      .chart-overview > .chart-heading {
+        justify-content: flex-end;
+      }
       .chart-total {
         min-width: 132px;
         padding: 9px 12px;
@@ -872,6 +971,7 @@
               &times;
             </button>
           </div>
+
           <div class="grid">
 
             <div class="field">
@@ -923,6 +1023,10 @@
               </div>
               <div class="range-scale" id="mkgScale">
                 <span>0 tahun</span>
+                <div class="range-stepper" role="group" aria-label="Atur MKG per 2 tahun">
+                  <button type="button" class="range-step-button" id="mkgDecrease" aria-label="Kurangi MKG 2 tahun">−</button>
+                  <button type="button" class="range-step-button" id="mkgIncrease" aria-label="Tambah MKG 2 tahun">+</button>
+                </div>
                 <span>32 tahun</span>
               </div>
             </div>
@@ -1028,6 +1132,24 @@
               <label for="nama">Nama pegawai</label
               ><input id="nama" placeholder="nama pegawai" />
             </div>
+                      <section class="preset-manager" aria-label="Kelola preset simulasi">
+            <h3>Preset simulasi</h3>
+            <div class="field">
+              <label for="presetSelect">Preset tersimpan</label>
+              <select id="presetSelect">
+                <option value="">Pilih preset tersimpan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="presetName">Nama preset baru</label>
+              <input id="presetName" maxlength="60" placeholder="Contoh: PNS III/a" />
+            </div>
+            <div class="preset-actions">
+              <button type="button" id="savePreset">Simpan</button>
+              <button type="button" class="preset-delete" id="deletePreset" disabled>Hapus</button>
+            </div>
+            <p class="preset-message" id="presetMessage" role="status" aria-live="polite"></p>
+          </section>
           </div>
           <div class="error" id="error" role="alert"></div>
           <p class="muted">
@@ -1037,38 +1159,39 @@
         </section>
 
         <section class="panel chart-card">
-          <div class="chart-heading">
-            <!-- <div>
-              <h2>Visualisasi Penghasilan</h2>
-              <p>Perbandingan komponen utama simulasi</p>
-            </div> -->
-            <div class="chart-total" id="chartTotal">Rp0</div>
-          </div>
-          <div class="chart-content">
-            <div class="pie-chart" id="pieChart" role="img" aria-label="Pie chart komponen penghasilan">
-              <div class="pie-center">
-                <span>Total</span>
-                <strong id="pieTotal">Rp0</strong>
+          <details class="chart-overview">
+            <summary class="section-label section-divider chart-overview-summary">
+              Penghasilan Bruto
+            </summary>
+            <div class="chart-heading">
+              <div class="chart-total" id="chartTotal">Rp0</div>
+            </div>
+            <div class="chart-content">
+              <div class="pie-chart" id="pieChart" role="img" aria-label="Pie chart komponen penghasilan">
+                <div class="pie-center">
+                  <span>Total</span>
+                  <strong id="pieTotal">Rp0</strong>
+                </div>
+              </div>
+              <div class="chart-legend">
+                <div class="chart-legend-item">
+                  <i class="chart-dot gaji"></i>
+                  <span>Gaji pokok</span>
+                  <strong class="chart-value" id="valueGaji">Rp0</strong>
+                </div>
+                <div class="chart-legend-item">
+                  <i class="chart-dot tunjangan"></i>
+                  <span>Tunjangan</span>
+                  <strong class="chart-value" id="valueTunjangan">Rp0</strong>
+                </div>
+                <div class="chart-legend-item">
+                  <i class="chart-dot potongan"></i>
+                  <span>Potongan</span>
+                  <strong class="chart-value" id="valuePotongan">Rp0</strong>
+                </div>
               </div>
             </div>
-            <div class="chart-legend">
-              <div class="chart-legend-item">
-                <i class="chart-dot gaji"></i>
-                <span>Gaji pokok</span>
-                <strong class="chart-value" id="valueGaji">Rp0</strong>
-              </div>
-              <div class="chart-legend-item">
-                <i class="chart-dot tunjangan"></i>
-                <span>Tunjangan</span>
-                <strong class="chart-value" id="valueTunjangan">Rp0</strong>
-              </div>
-              <div class="chart-legend-item">
-                <i class="chart-dot potongan"></i>
-                <span>Potongan</span>
-                <strong class="chart-value" id="valuePotongan">Rp0</strong>
-              </div>
-            </div>
-          </div>
+          </details>
           <div class="chart-breakdown">
             <details class="chart-breakdown-item">
               <summary class="section-label section-divider">Komponen penghasilan</summary>
@@ -1684,15 +1807,6 @@
           syncToggleButtons(ruang);
         }
       }
-      function isiMKG() {
-        const mkg = $("mkg");
-        mkg.addEventListener("input", () => {
-          $("mkgValue").textContent = `${mkg.value} tahun`;
-        });
-        mkg.addEventListener("change", () => {
-          $("mkgValue").textContent = `${mkg.value} tahun`;
-        });
-      }
       function isiHariKerja() {
         const hari = $("hari");
         hari.addEventListener("input", () => {
@@ -1771,6 +1885,16 @@
           setSidebarOpen(!document.body.classList.contains("sidebar-open")),
         );
         closeButton.addEventListener("click", () => setSidebarOpen(false));
+        document.addEventListener("click", (event) => {
+          if (
+            document.body.classList.contains("sidebar-open") &&
+            event.target instanceof Node &&
+            !sidebar.contains(event.target) &&
+            !openButton.contains(event.target)
+          ) {
+            setSidebarOpen(false);
+          }
+        });
         document.addEventListener("keydown", (event) => {
           if (
             event.key === "Escape" &&
@@ -1778,6 +1902,278 @@
           ) {
             setSidebarOpen(false);
           }
+        });
+      }
+
+      function updateMKGStepButtons() {
+        const mkg = $("mkg");
+        $("mkgDecrease").disabled = Number(mkg.value) <= Number(mkg.min);
+        $("mkgIncrease").disabled = Number(mkg.value) >= Number(mkg.max);
+      }
+
+      function isiMKG() {
+        const mkg = $("mkg");
+
+        function updateMKGValue() {
+          $("mkgValue").textContent = `${mkg.value} tahun`;
+          updateMKGStepButtons();
+        }
+
+        function stepMKG(direction) {
+          const current = Number(mkg.value);
+          const next = Math.max(
+            Number(mkg.min),
+            Math.min(
+              Number(mkg.max),
+              current + direction * Number(mkg.step),
+            ),
+          );
+          if (next === current) return;
+          mkg.value = String(next);
+          mkg.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+
+        mkg.addEventListener("input", updateMKGValue);
+        mkg.addEventListener("change", updateMKGValue);
+        $("mkgDecrease").addEventListener("click", () => stepMKG(-1));
+        $("mkgIncrease").addEventListener("click", () => stepMKG(1));
+        updateMKGValue();
+      }
+
+      function isValidPreset(preset) {
+        if (
+          !preset ||
+          typeof preset !== "object" ||
+          typeof preset.name !== "string" ||
+          !preset.name.trim() ||
+          preset.name.length > 60 ||
+          !preset.values ||
+          typeof preset.values !== "object"
+        ) {
+          return false;
+        }
+
+        const values = preset.values;
+        return (
+          typeof values.nama === "string" &&
+          ["PNS", "CPNS"].includes(values.status) &&
+          ["III", "IV"].includes(values.golongan) &&
+          TABEL_GRADE_GURU[values.golongan]?.[values.ruang] !== undefined &&
+          Number.isInteger(values.mkg) &&
+          values.mkg >= 0 &&
+          values.mkg <= 32 &&
+          values.mkg % 2 === 0 &&
+          ["ya", "tidak"].includes(values.menikah) &&
+          Number.isInteger(values.anak) &&
+          values.anak >= 0 &&
+          values.anak <= 2 &&
+          ["ya", "tidak"].includes(values.serdik) &&
+          ["ya", "tidak"].includes(values.layakTPG) &&
+          Number.isInteger(values.hari) &&
+          values.hari >= 0 &&
+          values.hari <= 25
+        );
+      }
+
+      function setupPresetManager() {
+        const presetSelect = $("presetSelect");
+        const presetName = $("presetName");
+        const saveButton = $("savePreset");
+        const deleteButton = $("deletePreset");
+        const message = $("presetMessage");
+        const storageKey = "lintasgaji.presets.v1";
+        let presets = [];
+
+        function showMessage(text, isError = false) {
+          message.textContent = text;
+          message.classList.toggle("has-error", isError);
+        }
+
+        function disableManager() {
+          presetSelect.disabled = true;
+          presetName.disabled = true;
+          saveButton.disabled = true;
+          deleteButton.disabled = true;
+        }
+
+        function errorText(error) {
+          return error instanceof Error ? error.message : String(error);
+        }
+
+        function persistPresets(nextPresets) {
+          try {
+            window.localStorage.setItem(storageKey, JSON.stringify(nextPresets));
+            return true;
+          } catch (error) {
+            showMessage(`Preset gagal disimpan: ${errorText(error)}`, true);
+            return false;
+          }
+        }
+
+        function renderPresetOptions(selectedValue = "") {
+          presetSelect.textContent = "";
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "Pilih preset tersimpan";
+          presetSelect.appendChild(placeholder);
+
+          presets.forEach((preset, index) => {
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent = preset.name;
+            presetSelect.appendChild(option);
+          });
+
+          presetSelect.value = selectedValue;
+          deleteButton.disabled = selectedValue === "";
+        }
+
+        let storedPresets;
+        try {
+          storedPresets = window.localStorage.getItem(storageKey);
+        } catch (error) {
+          showMessage(`Preset tidak dapat dibaca: ${errorText(error)}`, true);
+          disableManager();
+          return;
+        }
+
+        if (storedPresets !== null) {
+          let parsedPresets;
+          try {
+            parsedPresets = JSON.parse(storedPresets);
+          } catch (error) {
+            showMessage(
+              `Data preset tersimpan tidak dapat dibaca: ${errorText(error)}`,
+              true,
+            );
+            disableManager();
+            return;
+          }
+          if (
+            !Array.isArray(parsedPresets) ||
+            !parsedPresets.every(isValidPreset)
+          ) {
+            showMessage("Format data preset tersimpan tidak valid.", true);
+            disableManager();
+            return;
+          }
+          presets = parsedPresets;
+        }
+
+        renderPresetOptions();
+        showMessage(
+          presets.length
+            ? `${presets.length} preset tersedia.`
+            : "Belum ada preset tersimpan.",
+        );
+
+        presetSelect.addEventListener("change", () => {
+          const selectedValue = presetSelect.value;
+          deleteButton.disabled = selectedValue === "";
+          if (selectedValue === "") {
+            showMessage("");
+            return;
+          }
+
+          const selectedIndex = Number(selectedValue);
+          const preset = presets[selectedIndex];
+          if (!Number.isInteger(selectedIndex) || !preset) {
+            showMessage("Preset yang dipilih tidak ditemukan.", true);
+            return;
+          }
+
+          const values = preset.values;
+          $("nama").value = values.nama;
+          $("status").value = values.status;
+          $("golongan").value = values.golongan;
+          $("ruang").value = values.ruang;
+          $("mkg").value = String(values.mkg);
+          $("menikah").value = values.menikah;
+          $("anak").value = String(values.anak);
+          $("serdik").value = values.serdik;
+          $("layakTPG").value = values.layakTPG;
+          $("hari").value = String(values.hari);
+          $("mkgValue").textContent = `${values.mkg} tahun`;
+          updateMKGStepButtons();
+          $("hariValue").textContent = `${values.hari} hari`;
+          aturRuang();
+          document.querySelectorAll(".toggle-source").forEach(syncToggleButtons);
+          jalankan();
+
+          if ($("error").textContent) {
+            showMessage(
+              `Preset tidak dapat diterapkan: ${$("error").textContent}`,
+              true,
+            );
+            return;
+          }
+          showMessage(`Preset "${preset.name}" dimuat.`);
+        });
+
+        saveButton.addEventListener("click", () => {
+          const name = presetName.value.trim();
+          if (!name) {
+            showMessage("Masukkan nama preset terlebih dahulu.", true);
+            presetName.focus();
+            return;
+          }
+          if (
+            presets.some(
+              (preset) => preset.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+            )
+          ) {
+            showMessage("Nama preset sudah digunakan. Pilih nama lain.", true);
+            presetName.focus();
+            return;
+          }
+
+          const preset = {
+            name,
+            values: {
+              nama: $("nama").value,
+              status: $("status").value,
+              golongan: $("golongan").value,
+              ruang: $("ruang").value,
+              mkg: Number($("mkg").value),
+              menikah: $("menikah").value,
+              anak: Number($("anak").value),
+              serdik: $("serdik").value,
+              layakTPG: $("layakTPG").value,
+              hari: Number($("hari").value),
+            },
+          };
+          if (!isValidPreset(preset)) {
+            showMessage("Data input saat ini tidak valid untuk disimpan.", true);
+            return;
+          }
+
+          const nextPresets = [...presets, preset];
+          if (!persistPresets(nextPresets)) return;
+          presets = nextPresets;
+          renderPresetOptions(String(presets.length - 1));
+          presetName.value = "";
+          showMessage(`Preset "${name}" berhasil disimpan.`);
+        });
+
+        deleteButton.addEventListener("click", () => {
+          const selectedIndex = Number(presetSelect.value);
+          if (
+            !presetSelect.value ||
+            !Number.isInteger(selectedIndex) ||
+            !presets[selectedIndex]
+          ) {
+            showMessage("Pilih preset yang akan dihapus.", true);
+            return;
+          }
+
+          const removedPreset = presets[selectedIndex];
+          const nextPresets = presets.filter(
+            (_, index) => index !== selectedIndex,
+          );
+          if (!persistPresets(nextPresets)) return;
+          presets = nextPresets;
+          renderPresetOptions();
+          showMessage(`Preset "${removedPreset.name}" berhasil dihapus.`);
         });
       }
 
@@ -1802,7 +2198,7 @@
       });
 
       document.querySelectorAll("input, select").forEach((el) => {
-        if (el.id !== "golongan") {
+        if (!["golongan", "presetName", "presetSelect"].includes(el.id)) {
           el.addEventListener("input", jalankan);
           el.addEventListener("change", jalankan);
         }
@@ -1813,6 +2209,7 @@
       aturRuang();
       document.querySelectorAll(".toggle-source").forEach(syncToggleButtons);
       setupSidebar();
+      setupPresetManager();
       jalankan();
     </script>
   </body>
