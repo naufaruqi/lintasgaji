@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cek Gaji — Simulasi Penghasilan PNS Guru Kemenag</title>
+    <meta name="theme-color" content="#175cd3" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <style>
       :root {
         --sidebar-width: 240px;
@@ -45,9 +47,22 @@
       }
       .header-content {
         display: flex;
+        flex-wrap: wrap;
+        width: 100%;
         align-items: center;
         gap: 14px;
         padding: 0 0 14px;
+      }
+      .install-app {
+        flex: 0 0 auto;
+        width: auto;
+        margin: 0 0 0 auto;
+        padding: 9px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .install-app[hidden] {
+        display: none;
       }
       .header-logo {
         flex: 0 0 40px;
@@ -921,6 +936,9 @@
             <h1>Cek Gaji</h1>
             <p>PNS Guru Kementerian Agama</p>
           </div>
+          <button type="button" class="install-app" id="installApp" hidden>
+            Instal aplikasi
+          </button>
         </div>
       </header>
       <div class="layout" id="appLayout">
@@ -1580,6 +1598,49 @@
       &#9776;
     </button>
     <script type="module" src="./app.js"></script>
+    <script>
+      let deferredInstallPrompt = null;
+      const installAppButton = document.querySelector("#installApp");
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        installAppButton.hidden = false;
+      });
+
+      installAppButton.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        installAppButton.disabled = true;
+
+        try {
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+        } catch (error) {
+          console.error("Could not open the app install prompt:", error);
+        } finally {
+          installAppButton.hidden = true;
+          installAppButton.disabled = false;
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        installAppButton.hidden = true;
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./service-worker.js")
+            .catch((error) =>
+              console.error("Service worker registration failed:", error),
+            );
+        });
+      }
+    </script>
 
   </body>
 </html>

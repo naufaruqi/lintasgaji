@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Cek Gaji — Simulasi Penghasilan PNS Guru Kemenag",
+  "short_name": "Cek Gaji",
+  "description": "Simulasi penghasilan PNS Guru Kementerian Agama.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#175cd3",
+  "icons": [
+    {
+      "src": "./logo-kemenag.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
